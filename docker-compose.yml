@@ -1,0 +1,58 @@
+services:
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    container_name: ipc-server
+    environment:
+      SERVER_PORT: "54321"
+    ports:
+      - "54321:54321"
+
+  client:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    container_name: ipc-client
+    depends_on:
+      - server
+    environment:
+      SERVER_HOST: server
+      SERVER_PORT: "54321"
+      CLIENT_CONNECT_RETRIES: "15"
+      CLIENT_RETRY_DELAY_MS: "1000"
+    stdin_open: true
+    tty: true
+
+  broker:
+    build:
+      context: .
+      dockerfile: Dockerfile.broker
+    container_name: ipc-broker
+    environment:
+      BROKER_PORT: "65432"
+    ports:
+      - "65432:65432"
+
+  consumer:
+    build:
+      context: .
+      dockerfile: Dockerfile.consumer
+    depends_on:
+      - broker
+    environment:
+      BROKER_HOST: broker
+      BROKER_PORT: "65432"
+
+  producer:
+    build:
+      context: .
+      dockerfile: Dockerfile.producer
+    container_name: ipc-producer
+    depends_on:
+      - broker
+    environment:
+      BROKER_HOST: broker
+      BROKER_PORT: "65432"
+      PRODUCER_CONNECT_RETRIES: "15"
+      PRODUCER_RETRY_DELAY_MS: "1000"

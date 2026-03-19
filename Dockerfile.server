@@ -1,0 +1,15 @@
+FROM gcc:13-bookworm AS build
+
+WORKDIR /src
+COPY server.cpp .
+RUN g++ -std=c++17 -O2 -Wall -Wextra -pedantic -static-libstdc++ -static-libgcc -o server server.cpp
+
+FROM debian:bookworm-slim
+
+WORKDIR /app
+COPY --from=build /src/server /app/server
+
+ENV SERVER_PORT=54321
+EXPOSE 54321
+
+CMD ["/app/server"]

@@ -1,0 +1,19 @@
+FROM gcc:13-bookworm AS build
+
+WORKDIR /src
+COPY producer.cpp .
+COPY distributed_net.h .
+RUN g++ -std=c++17 -O2 -Wall -Wextra -pedantic -static-libstdc++ -static-libgcc -o producer producer.cpp
+
+FROM debian:bookworm-slim
+
+WORKDIR /app
+COPY --from=build /src/producer /app/producer
+
+ENV BROKER_HOST=broker
+ENV BROKER_PORT=65432
+ENV PRODUCER_CONNECT_RETRIES=10
+ENV PRODUCER_RETRY_DELAY_MS=1000
+ENV PRODUCER_TASK_VALUES=2,3,5,124,267,8556
+
+CMD ["/app/producer"]

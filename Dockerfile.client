@@ -1,0 +1,17 @@
+FROM gcc:13-bookworm AS build
+
+WORKDIR /src
+COPY client.cpp .
+RUN g++ -std=c++17 -O2 -Wall -Wextra -pedantic -static-libstdc++ -static-libgcc -o client client.cpp
+
+FROM debian:bookworm-slim
+
+WORKDIR /app
+COPY --from=build /src/client /app/client
+
+ENV SERVER_HOST=server
+ENV SERVER_PORT=54321
+ENV CLIENT_CONNECT_RETRIES=10
+ENV CLIENT_RETRY_DELAY_MS=1000
+
+CMD ["/app/client"]
